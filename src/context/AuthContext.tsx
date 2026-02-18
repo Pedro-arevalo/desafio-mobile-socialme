@@ -1,9 +1,16 @@
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import { createContext, useState, ReactNode, useEffect } from 'react'
 import api from '../services/api'
 
+interface User {
+  name: string
+  email: string
+  phone: string
+  avatarUrl: string
+}
 interface AuthContextData {
-  // authenticated: boolean
-  // user: any | null
+  isUserLogged: boolean | null
+  user: User | null
   logIn: (login: string, password: string) => Promise<void>
   // logOut: () => Promise<void>
   // loading: boolean
@@ -16,9 +23,8 @@ interface AuthContextProviderProps {
 export const AuthContext = createContext({} as AuthContextData)
 
 export function AuthContextProvider({ children }: AuthContextProviderProps) {
-  // const [token, setToken] = useState<string | null>(null)
-  // const [user, setUser] = useState<any | null>(null)
-  // const [loading, setLoading] = useState(false)
+  const [isUserLogged, setIsUserLogged] = useState<boolean | null>(null)
+  const [user, setUser] = useState<User | null>(null)
 
   const logIn = async (login: string, senha: string) => {
     try {
@@ -32,20 +38,61 @@ export function AuthContextProvider({ children }: AuthContextProviderProps) {
           main_mail_contact_value,
           main_avatar_url,
         } = response.data.body.person
-        const user = {
+        const users = {
           name,
           email: main_mail_contact_value,
           phone: main_phone_contact_value,
           avatarUrl: main_avatar_url,
         }
-        console.log('[PEDRONCHIS] ~ resposta ok: ', user)
+        console.log('[PEDRONCHIS] ~ resposta ok: ')
+        await AsyncStorage.setItem(
+          '@token',
+          response.data.body.usrtkn.jwt_token,
+        )
       }
     } catch (error) {
       console.log('[PEDRONCHIS] ~ erro de requisição:', error)
     }
   }
 
+  useEffect(() => {
+    const checkToken = (token: string) => {
+      console.log('token salvo no storage agora: ', token)
+      api
+        .post('auth/person-auth/is-auth', null, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        .then((response) => {
+          if (response.data.header.success) {
+            const { person } = response.data.body
+            setIsUserLogged(true)
+            const responseUser = {
+              name: person.name as string,
+              email: person.main_mail_contact_value as string,
+              phone: person.main_phone_contact_value as string,
+              avatarUrl: person.main_avatar_url as string,
+            }
+            setUser(responseUser)
+            console.log('[REQUISICAO CHECKTOKEN] Usuario: ', responseUser)
+          }
+        })
+        .catch((error) => {
+          setIsUserLogged(false)
+          console.log('[PEDRONCHIS] ~ requisição falhou: ', error)
+        })
+    }
+    AsyncStorage.getItem('@token').then((storedToken) => {
+      if (!storedToken) {
+        setIsUserLogged(false)
+        return
+      }
+      checkToken(storedToken)
+    })
+  }, [])
+
   return (
-    <AuthContext.Provider value={{ logIn }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ isUserLogged, user, logIn }}>
+      {children}
+    </AuthContext.Provider>
   )
 }
