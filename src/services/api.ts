@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import axios from 'axios'
 // import AsyncStorage from '@react-native-async-storage/async-storage'
 
@@ -16,14 +17,13 @@ const api = axios.create({
   },
 })
 
-// api.interceptors.request.use(async (config) => {
-//   config.
-//   const token = await AsyncStorage.getItem('@App:token')
-//   if (token) {
-//     config.headers.Authorization = `Bearer ${token}`
-//   }
-//   return config
-// })
+api.interceptors.request.use(async (config) => {
+  const token = await AsyncStorage.getItem('@token')
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  return config
+})
 
 // api.interceptors.response.use(
 //   (response) => response,

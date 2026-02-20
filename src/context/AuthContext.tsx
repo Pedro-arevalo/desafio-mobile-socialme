@@ -12,6 +12,7 @@ interface AuthContextData {
   isUserLogged: boolean | null
   user: User | null
   logIn: (login: string, password: string) => Promise<void>
+  logOut: (token: string) => Promise<void>
   // logOut: () => Promise<void>
   // loading: boolean
 }
@@ -31,19 +32,21 @@ export function AuthContextProvider({ children }: AuthContextProviderProps) {
       const reqBody = { login, password: senha }
       console.log('[PEDRONCHIS] ~ Corpo da request de login: ', reqBody)
       const response = await api.post('auth/person-auth/login', reqBody)
-      if (response) {
+      if (response.data.header.success) {
+        setIsUserLogged(true)
         const {
           name,
           main_phone_contact_value,
           main_mail_contact_value,
           main_avatar_url,
         } = response.data.body.person
-        const users = {
+        const responseUser = {
           name,
           email: main_mail_contact_value,
           phone: main_phone_contact_value,
           avatarUrl: main_avatar_url,
         }
+        setUser(responseUser)
         console.log('[PEDRONCHIS] ~ resposta ok: ')
         await AsyncStorage.setItem(
           '@token',
@@ -52,6 +55,20 @@ export function AuthContextProvider({ children }: AuthContextProviderProps) {
       }
     } catch (error) {
       console.log('[PEDRONCHIS] ~ erro de requisição:', error)
+    }
+  }
+
+  const logOut = async (token: string) => {
+    try {
+      await api.delete('auth/person-auth/logout', {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+
+      await AsyncStorage.removeItem('@token')
+      setIsUserLogged(false)
+      setUser(null)
+    } catch (error) {
+      console.log('Erro no logout:', error)
     }
   }
 
@@ -91,7 +108,7 @@ export function AuthContextProvider({ children }: AuthContextProviderProps) {
   }, [])
 
   return (
-    <AuthContext.Provider value={{ isUserLogged, user, logIn }}>
+    <AuthContext.Provider value={{ isUserLogged, user, logIn, logOut }}>
       {children}
     </AuthContext.Provider>
   )

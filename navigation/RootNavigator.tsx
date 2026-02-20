@@ -3,8 +3,7 @@ import { AuthContext } from '../src/context/AuthContext'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 
 import { Login } from '../screens/Login'
-import { Perfil } from '../screens/Perfil'
-import { Crud } from '../screens/Crud'
+import { MenuTabs } from './MenuTabs'
 
 const Stack = createNativeStackNavigator()
 
@@ -14,13 +13,15 @@ export function RootNavigator() {
   console.log('[PEDRONCHIS] ~ Existe usuário logado? R: ', isUserLogged)
 
   return (
-    <Stack.Navigator>
+    <Stack.Navigator
+      screenOptions={{
+        headerShown: false,
+      }}
+    >
       {isUserLogged ? (
-        <>
-          <Stack.Screen name="perfil" component={Perfil} />
-          <Stack.Screen name="crud" component={Crud} />
-        </>
+        <Stack.Screen name="menu" component={MenuTabs} />
       ) : (
+        // {/* <Stack.Screen name="crud" component={Crud} /> */}
         <Stack.Screen name="login" component={Login} />
       )}
     </Stack.Navigator>
