@@ -8,7 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { AuthContext } from '../src/context/AuthContext'
 
 import { Perfil } from '../screens/Perfil'
-import { Crud } from '../screens/Crud'
+import { Contacts } from '../screens/Contacts'
 import { ContactsContextProvider } from '../src/context/ContactsContext'
 
 const Tab = createBottomTabNavigator()
@@ -59,11 +59,11 @@ export function MenuTabs() {
 
             <Tab.Screen
               name="Crud"
-              component={Crud}
+              component={Contacts}
               options={{
-                tabBarLabel: 'CRUD',
+                tabBarLabel: 'Contatos',
                 tabBarIcon: ({ color, size }) => (
-                  <Ionicons name="list-outline" size={size} color={color} />
+                  <Ionicons name="people-outline" size={size} color={color} />
                 ),
               }}
             />
